@@ -1,0 +1,8 @@
+create-entities:
+    PYTHONPATH=../src uv run python3 entities.py
+
+create-fvs:
+    PYTHONPATH=./src uv run python3 create_feature_views.py
+
+generate-datasets:
+    PYTHONPATH=./src uv run python3 dataset_generation.py
