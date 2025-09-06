@@ -1,7 +1,8 @@
 import os
 
-from snowflake.ml.feature_store import FeatureStore, FeatureView, CreationMode, Entity
+from snowflake.ml.feature_store import FeatureStore, CreationMode, Entity
 from utils.connection import create_session
+from snowflake.ml.dataset import dataset
 
 
 if __name__ == "__main__":
@@ -19,16 +20,19 @@ if __name__ == "__main__":
     # Increase statement timeout for larger joins
     session.sql("ALTER SESSION SET STATEMENT_TIMEOUT_IN_SECONDS = 1200").collect()
 
-    # Spine: training_data_cv (filter to a small window)
-    #spine = (
-    #    session.table("PRODUCTION.MERCH_ALGOS.TRAINING_DATA_CV")
-    #    .filter("DATE_KEY = DATEADD('day', -7, CURRENT_DATE())")
-    #)
+    SINGLE_DAY = True
 
-    spine = (
-        session.table("PRODUCTION.MERCH_ALGOS.TRAINING_DATA_CV")
-        .filter("DATE_KEY >= DATEADD('day', -7, CURRENT_DATE()) AND DATE_KEY < CURRENT_DATE()")
-    )
+    if SINGLE_DAY:
+    # Spine: training_data_cv (filter to a small window)
+        spine = (
+            session.table("PRODUCTION.MERCH_ALGOS.TRAINING_DATA_CV")
+            .filter("DATE_KEY = DATEADD('day', -7, CURRENT_DATE())")
+        )
+    else:
+        spine = (
+            session.table("PRODUCTION.MERCH_ALGOS.TRAINING_DATA_CV")
+            .filter("DATE_KEY >= DATEADD('day', -7, CURRENT_DATE()) AND DATE_KEY < CURRENT_DATE()")
+        )
 
     spine_columns = [
         "DATE_KEY",              # timestamp for PIT
@@ -41,23 +45,35 @@ if __name__ == "__main__":
     ]
     spine = spine.select(*spine_columns)
 
-    fv_cvr = fs.get_feature_view(name="CLICK_CONV_RATES_RX", version="v2")
-    fv_brand = fs.get_feature_view(name="SF_GLOBAL_BRAND_ORDERS", version="v2")
+    fv_cvr = fs.get_feature_view(name="CLICK_CONV_RATES_RX", version="v1")
+    fv_brand = fs.get_feature_view(name="SF_GLOBAL_BRAND_ORDERS", version="v1")
 
- 
+    DATASET_NAME = "TRAINING_FROM_SPINE_CR_POC"
+    DATASET_VERSION = "v1"
 
-    # Generate dataset (materialized table) joining spine to both FVs via PIT
+    # Check if dataset version exists and delete it
+    try:
+        existing_dataset = dataset.Dataset(session, database="SCRATCH", schema="SCARMODY", name="TRAINING_FROM_SPINE_CR_POC").select_version("v1")
+        print(f"Dataset {DATASET_NAME} version {DATASET_VERSION} already exists, deleting before generating new one")
+        existing_dataset.delete_version(DATASET_VERSION)
+        print(f"Deleted existing dataset {DATASET_NAME} version {DATASET_VERSION}")
+    except:
+        print("No existing dataset version to delete, continuing with generation")
+
+    # Generate dataset joining spine to both FVs via PIT
     import time
     t0 = time.time()
+    print(f"Generating dataset {DATASET_NAME} version {DATASET_VERSION}")
     dataset = fs.generate_dataset(
         name="TRAINING_FROM_SPINE_CR_POC",
         spine_df=spine,
         features=[fv_cvr, fv_brand],
         spine_timestamp_col="DATE_KEY",
         spine_label_cols=["CONVERTED"],
-        version="v5_week",
+        version="v1",
     )
 
     took = time.time() - t0
+    print(f"Dataset {DATASET_NAME} version {DATASET_VERSION} created successfully")
     print(f"Dataset created in {took:.2f}s")
     session.close()

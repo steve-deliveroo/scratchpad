@@ -3,24 +3,6 @@ from snowflake.ml.feature_store import FeatureStore, CreationMode, FeatureView
 from snowflake.ml.feature_store import Entity
 from snowflake.snowpark.functions import col, dateadd, lit, coalesce, when
 
-def get_or_create_feature_view(fs: FeatureStore, fv_name: str, feature_df, entities: list[Entity], timestamp_col: str, version: str) -> FeatureView:
-    try:
-        # Try to fetch existing
-        return fs.get_feature_view(name=fv_name, version=version)
-    except Exception:
-        # Create external FeatureView
-        fv = FeatureView(
-            name=fv_name,
-            entities=entities,
-            feature_df=feature_df,
-            timestamp_col=timestamp_col,
-            refresh_freq=None,    # External FV: https://docs.snowflake.com/en/developer-guide/snowflake-ml/feature-store/feature-views#creating-an-external-feature-view
-            desc=f"External FV for {fv_name}",
-            overwrite=True, # For ease of use in POC
-        )
-        return fs.register_feature_view(fv, version=version)
-
-
 if __name__ == "__main__":
     session = create_session()
 
@@ -44,7 +26,7 @@ if __name__ == "__main__":
 
     # 1. SF_GLOBAL_BRAND_ORDERS
     # --------------------------------
-    
+
     brand_orders_table = "PRODUCTION.MERCH_ALGOS.SF_GLOBAL_BRAND_ORDERS"
     df_brand = session.table(brand_orders_table)
     df_brand = df_brand.with_column(
@@ -52,16 +34,17 @@ if __name__ == "__main__":
         when(coalesce(col("PRIOR_GLOBAL_ORDER_6MTHS_CNT"), lit(0)) > lit(0), lit(1)).otherwise(lit(0))
     )
     
-    fv_brand = get_or_create_feature_view(
-        fs,
-        fv_name="SF_GLOBAL_BRAND_ORDERS",
-        feature_df=df_brand,
+    fv_brand = FeatureView(
+        name="SF_GLOBAL_BRAND_ORDERS",
         entities=[user, global_brand],
+        feature_df=df_brand,
         timestamp_col="START_DATE",
-        version="v1",
+        refresh_freq=None,
+        desc="External FV for SF_GLOBAL_BRAND_ORDERS",
     )
-    print(f"Feature view ready: {fv_brand.name}")
+    fs.register_feature_view(fv_brand, version="v1", overwrite=True)
 
+    print(f"Feature view registered: {fv_brand.name}:{fv_brand.version}")
 
     # 2. CLICK_CONV_RATES_RX
     # --------------------------------
@@ -72,17 +55,18 @@ if __name__ == "__main__":
         dateadd("day", lit(1), col("DATE_KEY"))
     ).drop("DATE_KEY")
 
-    fv_cvr = get_or_create_feature_view(
-        fs,
-        fv_name="CLICK_CONV_RATES_RX",
-        feature_df=cvr_with_offset,
+    fv_cvr = FeatureView(
+        name="CLICK_CONV_RATES_RX",
         entities=[restaurant],
+        feature_df=cvr_with_offset,
         timestamp_col="EFFECTIVE_DATE_KEY",
-        version="v1",
+        refresh_freq=None,
+        desc="External FV for CLICK_CONV_RATES_RX",
     )
+    fs.register_feature_view(fv_cvr, version="v1", overwrite=True)
 
-    print(f"Feature view ready: {fv_cvr.name}")
-    
+    print(f"Feature view registered: {fv_cvr.name}:{fv_cvr.version}")
+
     session.close()
 
 
