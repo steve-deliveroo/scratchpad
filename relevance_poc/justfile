@@ -1,23 +1,23 @@
 entities-register:
-    PYTHONPATH=src uv run python3 src/generate_datasets/1_entities.py
+    PYTHONPATH=src uv run python3 src/1_generate_datasets/1_entities.py
 
 fv-register:
-    PYTHONPATH=src uv run python3 src/generate_datasets/2_create_feature_views.py
+    PYTHONPATH=src uv run python3 src/1_generate_datasets/2_create_feature_views.py
 
 dataset-generate:
-    PYTHONPATH=src uv run python3 src/generate_datasets/3_dataset_generation.py
+    PYTHONPATH=src uv run python3 src/1_generate_datasets/3_dataset_generation.py
 
 dataset-equivalancy-test:
-    PYTHONPATH=src uv run python3 src/generate_datasets/4_dataset_equivalancy_tests.py
+    PYTHONPATH=src uv run python3 src/1_generate_datasets/4_dataset_equivalancy_tests.py
 
 dataset-compare-visual:
-    PYTHONPATH=src uv run python3 src/generate_datasets/5_visual_row_comparison.py
+    PYTHONPATH=src uv run python3 src/1_generate_datasets/5_visual_row_comparison.py
 
 dataset-read:
-    PYTHONPATH=src uv run python3 src/consume_datasets/1_read_generated_dataset.py
+    PYTHONPATH=src uv run python3 src/2_consume_datasets/1_read_generated_dataset.py
 
 dataset-extract-train-set:
-    PYTHONPATH=src uv run python3 src/consume_datasets/2_extract_train_set.py
+    PYTHONPATH=src uv run python3 src/2_consume_datasets/2_extract_train_set.py
 
-dataset-distributed-train:
-    PYTHONPATH=src uv run python3 src/consume_datasets/3_distributed_dataset.py
+dataset-distributed-verify:
+    PYTHONPATH=src uv run python3 src/2_consume_datasets/3_distributed_dataset.py

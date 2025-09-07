@@ -71,6 +71,9 @@ if __name__ == "__main__":
         spine_timestamp_col="DATE_KEY",
         spine_label_cols=["CONVERTED"],
         version="v1",
+        include_feature_view_timestamp_col=False,
+         # exclude DATE_KEY and END_DATE from the dataset for tf.data.Dataset compatibility
+        exclude_columns=["DATE_KEY", "END_DATE"]  
     )
 
     took = time.time() - t0

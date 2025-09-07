@@ -1,8 +1,4 @@
 
-# A a sample of data produced by the User RX Feature Store pipeline
-# https://github.com/deliveroo/merchandising_algos_models/blob/master/src/ma_models/feature_stores/user/sql/user_rx_features_mlp.sql
-
-
 {
   "alpha_blend": 0.5,
   "cbm_value_segment": "Unclassified",
