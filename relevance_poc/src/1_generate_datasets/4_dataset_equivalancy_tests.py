@@ -12,10 +12,12 @@ from snowflake.snowpark.functions import col, lit, abs as s_abs
 DATASET_NAME = "TRAINING_FROM_SPINE_CR_POC"
 DATASET_DB = "SCRATCH"
 DATASET_SCHEMA = "SCARMODY"
-DATASET_VERSION = "v3"
+DATASET_VERSION = "v6"
 
+# The final training table we want to compare to
 SOURCE_TABLE = "PRODUCTION.MERCH_ALGOS.TRAINING_DATA_TABLE_NAME_CV"
 
+# Select a subset of the spine columns for our test spine
 SPINE_COLS = [
     "DATE_KEY",              # timestamp for PIT
     "USER_ID",               # join key for brand FV
@@ -58,15 +60,10 @@ def test_feature_columns_presence(ds_df, src_df, expected_cols) -> None:
 
 def test_feature_values_equal(ds_df, src_df, expected_cols) -> None:
     # Prefer a strong join if REQUEST_UUID exists
-    preferred_keys = ["DATE_KEY", "REQUEST_INT_ID", "RESTAURANT_ID"]
+    composite_sample_key = ["DATE_KEY", "REQUEST_INT_ID", "RESTAURANT_ID"]
+
     ds_fields = {f.name.upper() for f in ds_df.schema.fields}
     src_fields = {f.name.upper() for f in src_df.schema.fields}
-    if all(k in ds_fields and k in src_fields for k in preferred_keys):
-        join_keys = preferred_keys
-    else:
-        # Include REQUEST_UUID if available, otherwise fall back to broader keys
-        alt_keys = ["DATE_KEY", "REQUEST_UUID", "RESTAURANT_ID", "USER_ID", "SF_GLOBAL_BRAND_ID"]
-        join_keys = [k for k in alt_keys if k in ds_fields and k in src_fields]
 
     # Keep only columns present in both sides
     exp = [c.upper() for c in expected_cols if c.upper() in ds_fields and c.upper() in src_fields]
@@ -75,8 +72,8 @@ def test_feature_values_equal(ds_df, src_df, expected_cols) -> None:
         return
 
     # Build selected frames with aliases to avoid duplicate column names
-    left_select = [col(k) for k in join_keys] + [col(c).alias(f"DS_{c}") for c in exp]
-    right_select = [col(k) for k in join_keys] + [col(c).alias(f"SRC_{c}") for c in exp]
+    left_select = [col(k) for k in composite_sample_key] + [col(c).alias(f"DS_{c}") for c in exp]
+    right_select = [col(k) for k in ] + [col(c).alias(f"SRC_{c}") for c in exp]
     left = ds_df.select(*left_select)
     right = src_df.select(*right_select)
 

@@ -33,7 +33,7 @@ def build_tf_dataset(ds, version: str = "v1", batch_size: int = 256):
         x = tf.where(tf.math.is_finite(x), x, tf.zeros_like(x))
         return x, y
 
-    tf_ds = base.map(to_xy).prefetch(2)
+    tf_ds = sp_df.map(to_xy).prefetch(2)
     return tf_ds
 
 
