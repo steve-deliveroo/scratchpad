@@ -25,13 +25,14 @@ if __name__ == "__main__":
     if SINGLE_DAY:
     # Spine: training_data_cv (filter to a small window)
         spine = (
-            session.table("PRODUCTION.MERCH_ALGOS.TRAINING_DATA_CV")
-            .filter("DATE_KEY = DATEADD('day', -7, CURRENT_DATE())")
-        )
+                session.table("PRODUCTION.MERCH_ALGOS.TRAINING_DATA_CV")
+                .filter("DATE_KEY = '2025-08-31'")
+            )
     else:
+        # One week window
         spine = (
             session.table("PRODUCTION.MERCH_ALGOS.TRAINING_DATA_CV")
-            .filter("DATE_KEY >= DATEADD('day', -7, CURRENT_DATE()) AND DATE_KEY < CURRENT_DATE()")
+            .filter("DATE_KEY >= '2025-08-31' AND DATE_KEY < '2025-09-07'")
         )
 
     spine_columns = [
@@ -41,6 +42,7 @@ if __name__ == "__main__":
         "RESTAURANT_ID",         # join key for CVR FV
         "REQUEST_UUID",        
         "SF_GLOBAL_BRAND_ID",    # join key for brand FV
+        "VIEWED_RX_LIST_TIMESTAMP", # join key for CVR FV
         "CONVERTED",             # label
     ]
     spine = spine.select(*spine_columns)
@@ -68,12 +70,12 @@ if __name__ == "__main__":
         name="TRAINING_FROM_SPINE_CR_POC",
         spine_df=spine,
         features=[fv_cvr, fv_brand],
-        spine_timestamp_col="DATE_KEY",
+        spine_timestamp_col="VIEWED_RX_LIST_TIMESTAMP",
         spine_label_cols=["CONVERTED"],
         version="v1",
         include_feature_view_timestamp_col=False,
-         # exclude DATE_KEY and END_DATE from the dataset for tf.data.Dataset compatibility
-        exclude_columns=["DATE_KEY", "END_DATE"]  
+         # exclude timestamp columns not needed in final dataset
+        exclude_columns=["DATE_KEY", "END_DATE", "VIEWED_RX_LIST_TIMESTAMP"]  
     )
 
     took = time.time() - t0

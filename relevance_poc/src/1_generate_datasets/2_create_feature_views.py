@@ -50,7 +50,7 @@ if __name__ == "__main__":
     # --------------------------------
 
     cvr_base = session.table("PRODUCTION.MERCH_ALGOS.CLICK_CONV_RATES_RX")
-    cvr_with_offset = cvr_base.with_column(
+    cvr_base = cvr_base.with_column(
         "EFFECTIVE_DATE_KEY",
         dateadd("day", lit(1), col("DATE_KEY"))
     ).drop("DATE_KEY")
@@ -58,7 +58,7 @@ if __name__ == "__main__":
     fv_cvr = FeatureView(
         name="CLICK_CONV_RATES_RX",
         entities=[restaurant],
-        feature_df=cvr_with_offset,
+        feature_df=cvr_base,
         timestamp_col="EFFECTIVE_DATE_KEY",
         refresh_freq=None,
         desc="External FV for CLICK_CONV_RATES_RX",

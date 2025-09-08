@@ -14,7 +14,7 @@ SOURCE_TABLE = "PRODUCTION.MERCH_ALGOS.TRAINING_DATA_TABLE_NAME_CV"
 
 # Columns to compare
 COMPARE_COLS = [
-    "DATE_KEY", "USER_ID", "RESTAURANT_ID", "REQUEST_UUID",
+    "USER_ID", "RESTAURANT_ID", "REQUEST_UUID",
     "RX_COUNT_CLICKS_28DAYS",
     "RX_COUNT_CONVERSIONS_28DAYS", 
     "RX_CLICK_RATE_28DAYS",
@@ -30,14 +30,13 @@ if __name__ == "__main__":
     # Load dataset and source
     ds = sds.Dataset(s, database=DATASET_DB, schema=DATASET_SCHEMA, name=DATASET_NAME).select_version(DATASET_VERSION)
     ds_df = ds.read.to_snowpark_dataframe()
-    ds_day = ds_df.select_expr("MAX(DATE_KEY)").collect()[0][0]
-    src_df = s.table(SOURCE_TABLE).filter(col("DATE_KEY") == lit(ds_day))
+    src_df = s.table(SOURCE_TABLE).filter("DATE_KEY = '2025-08-31'")
 
     # Get N Samples of REQUEST_UUID + RESTAURANT_ID combinations from dataset
     N_SAMPLES = 3
     sample_keys = ds_df.select("REQUEST_UUID", "RESTAURANT_ID").distinct().limit(N_SAMPLES).collect()
     
-    print(f"Comparing columns for day {ds_day}")
+    print(f"Comparing columns for day {src_df.select_expr('MAX(DATE_KEY)').collect()[0][0]}")
     print(f"Using {len(sample_keys)} REQUEST_UUID + RESTAURANT_ID combinations")
     print(f"Setup took {time.time() - t0:.2f}s\n")
 
