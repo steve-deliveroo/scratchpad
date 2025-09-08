@@ -16,11 +16,11 @@ SOURCE_TABLE = "PRODUCTION.MERCH_ALGOS.TRAINING_DATA_TABLE_NAME_CV"
 
 # Select a subset of the spine columns for our test spine
 SPINE_COLS = [
-    "DATE_KEY",              # timestamp for PIT
-    "USER_ID",               # join key for brand FV
-    "RESTAURANT_ID",         # join key for CVR FV
-    "SF_GLOBAL_BRAND_ID",    # join key for brand FV
-    "CONVERTED",             # label
+    "DATE_KEY",              
+    "USER_ID",               
+    "RESTAURANT_ID",         
+    "SF_GLOBAL_BRAND_ID",    
+    "CONVERTED",             
 ]
 
 

@@ -17,9 +17,6 @@ if __name__ == "__main__":
         creation_mode=CreationMode.FAIL_IF_NOT_EXIST
     )
 
-    # Increase statement timeout for larger joins
-    session.sql("ALTER SESSION SET STATEMENT_TIMEOUT_IN_SECONDS = 1200").collect()
-
     SINGLE_DAY = True
 
     if SINGLE_DAY:
@@ -36,14 +33,14 @@ if __name__ == "__main__":
         )
 
     spine_columns = [
-        "DATE_KEY",              # timestamp for PIT
-        "COLLECTION_VIEW_ID",    # join key for CVR FV
-        "USER_ID",               # join key for brand FV
-        "RESTAURANT_ID",         # join key for CVR FV
+        "DATE_KEY",              
+        "COLLECTION_VIEW_ID",    
+        "USER_ID",               
+        "RESTAURANT_ID",         
         "REQUEST_UUID",        
-        "SF_GLOBAL_BRAND_ID",    # join key for brand FV
-        "VIEWED_RX_LIST_TIMESTAMP", # join key for CVR FV
-        "CONVERTED",             # label
+        "SF_GLOBAL_BRAND_ID",    
+        "VIEWED_RX_LIST_TIMESTAMP", 
+        "CONVERTED",             
     ]
     spine = spine.select(*spine_columns)
 
